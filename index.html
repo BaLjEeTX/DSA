@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Data Structures — Complete Cheat-Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ── Reset & Base ─────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #080b14;
+    --surface:   #0d1117;
+    --panel:     #111827;
+    --panel2:    #161f2e;
+    --border:    #1e2d45;
+    --border2:   #2a3f5f;
+
+    --txt:       #e2e8f0;
+    --txt2:      #94a3b8;
+    --txt3:      #4a5568;
+
+    --purple:    #a78bfa;
+    --teal:      #2dd4bf;
+    --coral:     #fb7185;
+    --amber:     #fbbf24;
+    --blue:      #60a5fa;
+    --green:     #86efac;
+    --pink:      #f472b6;
+    --orange:    #fb923c;
+
+    --g-green:   #4ade80;
+    --g-amber:   #facc15;
+    --g-red:     #f87171;
+
+    --code-bg:   #050810;
+    --kw:        #c084fc;
+    --cm:        #475569;
+    --str:       #86efac;
+    --num:       #fb923c;
+    --type:      #67e8f9;
+    --fn:        #93c5fd;
+
+    --radius:    10px;
+    --radius-sm: 6px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--txt);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Scrollbar ────────────────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* ── Layout ───────────────────────────────────────────────────── */
+  .page-wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ── Hero ─────────────────────────────────────────────────────── */
+  .hero {
+    text-align: center;
+    padding: 60px 20px 48px;
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(167,139,250,.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: .12em;
+    color: var(--purple); text-transform: uppercase;
+    border: 1px solid rgba(167,139,250,.25);
+    padding: 4px 14px; border-radius: 999px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    background: linear-gradient(135deg, #e2e8f0 30%, var(--purple) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 14px;
+  }
+  .hero p {
+    font-size: 15px; color: var(--txt2);
+    max-width: 520px; margin: 0 auto 32px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── Big-O Reference Table ────────────────────────────────────── */
+  .bigo-wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 60px;
+  }
+  .bigo-title {
+    padding: 14px 20px;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--txt2);
+    border-bottom: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .bigo-table { width: 100%; border-collapse: collapse; }
+  .bigo-table th, .bigo-table td {
+    padding: 9px 14px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    border-bottom: 1px solid var(--border);
+  }
+  .bigo-table th {
+    background: var(--panel2);
+    color: var(--txt2);
+    font-size: 10px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .bigo-table td:first-child { text-align: left; font-weight: 600; color: var(--txt); }
+  .bigo-table td:last-child { text-align: left; color: var(--txt2); font-size: 10.5px; }
+  .bigo-table tr:last-child td { border-bottom: none; }
+  .bigo-table tr:nth-child(even) td { background: rgba(255,255,255,.015); }
+  .o1  { color: var(--g-green); font-weight: 700; }
+  .on  { color: var(--g-amber); font-weight: 600; }
+  .onlogn { color: var(--g-amber); font-weight: 600; }
+  .ologn { color: var(--g-green); font-weight: 600; }
+  .on2 { color: var(--g-red);   font-weight: 700; }
+  .dash { color: var(--txt3); }
+
+  /* ── Nav tabs ─────────────────────────────────────────────────── */
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 40px;
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(8,11,20,.92);
+    backdrop-filter: blur(12px);
+    padding: 12px 0;
+  }
+  .nav-tab {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 600;
+    padding: 5px 14px; border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--txt2);
+    cursor: pointer;
+    transition: all .2s;
+    text-decoration: none;
+    letter-spacing: .04em;
+  }
+  .nav-tab:hover { border-color: var(--border2); color: var(--txt); }
+  .nav-tab.active { color: #fff; border-color: transparent; }
+
+  /* ── Section card ─────────────────────────────────────────────── */
+  .ds-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 40px;
+    scroll-margin-top: 80px;
+  }
+
+  .ds-header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .ds-header::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  }
+  .ds-num {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+    color: #fff;
+  }
+  .ds-title-group { flex: 1; }
+  .ds-title { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+  .ds-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; font-weight: 700; letter-spacing: .08em;
+    padding: 2px 10px; border-radius: 999px;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+  .ds-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--txt2);
+    letter-spacing: .04em;
+  }
+
+  /* ── Body grid ────────────────────────────────────────────────── */
+  .ds-body { padding: 24px; display: flex; flex-direction: column; gap: 24px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media(max-width:720px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* ── Mental model ─────────────────────────────────────────────── */
+  .mental-model {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 14px 18px;
+    background: var(--panel2);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid;
+  }
+  .mental-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .mental-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .1em; font-family: 'JetBrains Mono', monospace;
+    color: var(--txt2); margin-bottom: 4px;
+  }
+  .mental-text { font-size: 13px; color: var(--txt); line-height: 1.55; }
+
+  /* ── Visual SVG box ───────────────────────────────────────────── */
+  .visual-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 130px;
+  }
+  .visual-box svg { max-width: 100%; }
+
+  /* ── Section label ────────────────────────────────────────────── */
+  .sec-label {
+    font-size: 9.5px; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--txt3);
+    margin-bottom: 8px;
+  }
+
+  /* ── Complexity table ─────────────────────────────────────────── */
+  .cmp-table { width: 100%; border-collapse: collapse; }
+  .cmp-table td {
+    padding: 7px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cmp-table tr:last-child td { border-bottom: none; }
+  .cmp-table td:first-child { color: var(--txt2); }
+  .cmp-table td:last-child { font-weight: 700; text-align: right; }
+  .cmp-wrap {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  /* ── Use-case pills ───────────────────────────────────────────── */
+  .uses { display: flex; flex-wrap: wrap; gap: 7px; }
+  .use-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; font-weight: 600;
+    padding: 4px 12px; border-radius: 999px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    letter-spacing: .03em;
+  }
+
+  /* ── Code block ───────────────────────────────────────────────── */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow-x: auto;
+  }
+  .code-block pre {
+    padding: 16px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #cdd6f4;
+    white-space: pre;
+    tab-size: 4;
+  }
+  /* Syntax colors */
+  .kw  { color: var(--kw);   font-weight: 600; }
+  .cm  { color: var(--cm);   font-style: italic; }
+  .str { color: var(--str); }
+  .num { color: var(--num); }
+  .tp  { color: var(--type); }
+  .fn  { color: var(--fn); }
+
+  /* ── Tips ─────────────────────────────────────────────────────── */
+  .tips { display: flex; flex-direction: column; gap: 6px; }
+  .tip {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 8px 12px;
+    background: var(--panel2);
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    color: var(--txt);
+    line-height: 1.5;
+  }
+  .tip-star { flex-shrink: 0; font-size: 11px; margin-top: 2px; }
+
+  /* ── Footer ───────────────────────────────────────────────────── */
+  .footer {
+    text-align: center;
+    padding: 40px 20px;
+    border-top: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--txt3);
+  }
+
+  /* ── Print-friendly ───────────────────────────────────────────── */
+  @media print {
+    .nav-tabs { display: none; }
+    .ds-card { break-inside: avoid; }
+    body { background: #fff; color: #000; }
+  }
+
+  /* ── Accent helpers (assigned per DS) ────────────────────────── */
+  .a-purple  { --acc: var(--purple); }
+  .a-teal    { --acc: var(--teal);   }
+  .a-coral   { --acc: var(--coral);  }
+  .a-blue    { --acc: var(--blue);   }
+  .a-green   { --acc: var(--green);  }
+  .a-amber   { --acc: var(--amber);  }
+  .a-pink    { --acc: var(--pink);   }
+  .a-orange  { --acc: var(--orange); }
+
+  .ds-header::before { background: var(--acc); }
+  .ds-num   { background: var(--acc); }
+  .ds-title { color: var(--acc); }
+  .ds-badge { background: color-mix(in srgb, var(--acc) 15%, transparent); color: var(--acc); border: 1px solid color-mix(in srgb, var(--acc) 30%, transparent); }
+  .mental-model { border-color: var(--acc); }
+  .mental-icon { filter: none; }
+  .tip-star { color: var(--acc); }
+  .use-pill { color: var(--acc); border-color: color-mix(in srgb, var(--acc) 30%, transparent); }
+  .nav-tab.active { background: var(--acc); }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- ── Hero ──────────────────────────────────────────────────── -->
+  <div class="hero">
+    <div class="hero-eyebrow">☕ Java · Data Structures · Deep Reference</div>
+    <h1>Complete DS Cheat-Sheet</h1>
+    <p>Arrays · Hash Maps · Stacks · Queues · Linked Lists · Trees · Graphs · Heaps</p>
+  </div>
+
+  <!-- ── Big-O Quick Reference ─────────────────────────────────── -->
+  <div class="bigo-wrap">
+    <div class="bigo-title">// Quick Big-O Reference — all 8 structures</div>
+    <table class="bigo-table">
+      <thead>
+        <tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Space</th><th>Best For</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Array</td><td class="o1">O(1)</td><td class="on">O(n)</td><td class="on">O(n)</td><td class="on">O(n)</td><td class="on">O(n)</td><td>Random access, prefix sums</td></tr>
+        <tr><td>Hash Map</td><td class="o1">O(1)avg</td><td class="o1">O(1)avg</td><td class="o1">O(1)avg</td><td class="o1">O(1)avg</td><td class="on">O(n)</td><td>Frequency, lookup, caching</td></tr>
+        <tr><td>Stack</td><td class="on">O(n)</td><td class="on">O(n)</td><td class="o1">O(1)</td><td class="o1">O(1)</td><td class="on">O(n)</td><td>LIFO, parens, DFS, undo</td></tr>
+        <tr><td>Queue</td><td class="on">O(n)</td><td class="on">O(n)</td><td class="o1">O(1)</td><td class="o1">O(1)</td><td class="on">O(n)</td><td>FIFO, BFS, scheduling</td></tr>
+        <tr><td>Linked List</td><td class="on">O(n)</td><td class="on">O(n)</td><td class="o1">O(1)*</td><td class="o1">O(1)*</td><td class="on">O(n)</td><td>Dynamic insert/delete at head</td></tr>
+        <tr><td>BST (balanced)</td><td class="ologn">O(log n)</td><td class="ologn">O(log n)</td><td class="ologn">O(log n)</td><td class="ologn">O(log n)</td><td class="on">O(n)</td><td>Sorted data, range queries</td></tr>
+        <tr><td>Graph (BFS/DFS)</td><td class="dash">—</td><td class="onlogn">O(V+E)</td><td class="o1">O(1)</td><td class="o1">O(1)</td><td class="onlogn">O(V+E)</td><td>Networks, paths, components</td></tr>
+        <tr><td>Heap (PQ)</td><td class="o1">O(1)peek</td><td class="on">O(n)</td><td class="ologn">O(log n)</td><td class="ologn">O(log n)</td><td class="on">O(n)</td><td>Top-K, median, Dijkstra</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Nav ───────────────────────────────────────────────────── -->
+  <div class="nav-tabs">
+    <a href="#array"      class="nav-tab a-purple active">1. Array</a>
+    <a href="#hashmap"    class="nav-tab a-teal"  >2. HashMap</a>
+    <a href="#stack"      class="nav-tab a-coral" >3. Stack</a>
+    <a href="#queue"      class="nav-tab a-blue"  >4. Queue</a>
+    <a href="#linkedlist" class="nav-tab a-green" >5. LinkedList</a>
+    <a href="#tree"       class="nav-tab a-amber" >6. Tree</a>
+    <a href="#graph"      class="nav-tab a-orange">7. Graph</a>
+    <a href="#heap"       class="nav-tab a-pink"  >8. Heap</a>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 1. ARRAY                                                    -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="ds-card a-purple" id="array">
+    <div class="ds-header">
+      <div class="ds-num">1</div>
+      <div class="ds-title-group">
+        <div class="ds-title">Array</div>
+        <div class="ds-badge">Linear · Contiguous Memory</div>
+      </div>
+      <div class="ds-tag">O(1) random access</div>
+    </div>
+    <div class="ds-body">
+
+      <div class="mental-model" style="border-color:var(--purple)">
+        <div class="mental-icon">🏨</div>
+        <div>
+          <div class="mental-label">Mental Model</div>
+          <div class="mental-text">Think of a <strong>hotel corridor</strong>: rooms 0–N in a straight line. You know the room number → walk straight there. No searching required. Rooms are fixed-size, contiguous, and numbered from 0.</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="sec-label">// Visual — memory layout</div>
+          <div class="visual-box">
+            <svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+              <!-- cells -->
+              <g font-family="JetBrains Mono,monospace" font-size="13">
+                <!-- cell 0 -->
+                <rect x="10" y="30" width="48" height="36" rx="4" fill="#161f2e" stroke="#2a3f5f" stroke-width="1"/>
+                <text x="34" y="53" fill="#e2e8f0" text-anchor="middle" font-weight="600">10</text>
+                <text x="34" y="72" fill="#4a5568" text-anchor="middle" font-size="10">[0]</text>
+                <!-- cell 1 -->
+                <rect x="68" y="30" width="48" height="36" rx="4" fill="#161f2e" stroke="#2a3f5f" stroke-width="1"/>
+                <text x="92" y="53" fill="#e2e8f0" text-anchor="middle" font-weight="600">25</text>
+                <text x="92" y="72" fill="#4a5568" text-anchor="middle" font-size="10">[1]</text>
+                <!-- cell 2 -->
+                <rect x="126" y="30" width="48" height="36" rx="4" fill="#161f2e" stroke="#2a3f5f" stroke-width="1"/>
+                <text x="150" y="53" fill="#e2e8f0" text-anchor="middle" font-weight="600">42</text>
+                <text x="150" y="72" fill="#4a5568" text-anchor="middle" font-size="10">[2]</text>
+                <!-- cell 3 HIGHLIGHTED -->
+                <rect x="184" y="26" width="52" height="44" rx="5" fill="#3b1f6e" stroke="#a78bfa" stroke-width="1.5"/>
+                <text x="210" y="53" fill="#a78bfa" text-anchor="middle" font-weight="700">17</text>
+                <text x="210" y="72" fill="#a78bfa" text-anchor="middle" font-size="10">[3]</text>
+                <!-- cell 4 -->
+                <rect x="246" y="30" width="48" height="36" rx="4" fill="#161f2e" stroke="#2a3f5f" stroke-width="1"/>
+                <text x="270" y="53" fill="#e2e8f0" text-anchor="middle" font-weight="600">38</text>
+                <text x="270" y="72" fill="#4a5568" text-anchor="middle" font-size="10">[4]</text>
+                <!-- cell 5 -->
+                <rect x="304" y="30" width="48" height="36" rx="4" fill="#161f2e" stroke="#2a3f5f" stroke-width="1"/>
+                <text x="328" y="53" fill="#e2e8f0" text-anchor="middle" font-weight="600">55</text>
+                <text x="328" y="72" fill="#4a5568" text-anchor="middle" font-size="10">[5]</text>
+                <!-- arrow to [3] -->
+                <line x1="210" y1="12" x2="210" y2="22" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#arr-p)"/>
+                <text x="210" y="9" fill="#a78bfa" text-anchor="middle" font-size="10">arr[3]</text>
+                <!-- Two-pointer arc -->
+                <text x="34" y="100" fill="#2dd4bf" text-anchor="middle" font-size="10">L</text>
+                <text x="328" y="100" fill="#2dd4bf" text-anchor="middle" font-size="10">R</text>
+                <path d="M44 95 Q181 115 318 95" stroke="#2dd4bf" stroke-width="1" fill="none" stroke-dasharray="4,3"/>
+                <text x="181" y="110" fill="#2dd4bf" text-anchor="middle" font-size="9">two-pointer</text>
+              </g>
+              <defs>
+                <marker id="arr-p" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+                  <path d="M0,0 L8,4 L0,8 Z" fill="#a78bfa"/>
+                </marker>
+              </defs>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="sec-label">// Complexity</div>
+          <div class="cmp-wrap">
+            <table class="cmp-table">
+              <tr><td>Access by index</td><td class="o1">O(1)</td></tr>
+              <tr><td>Search (unsorted)</td><td class="on">O(n)</td></tr>
+              <tr><td>Binary Search (sorted)</td><td class="ologn">O(log n)</td></tr>
+              <tr><td>Insert / Delete (end)</td><td class="o1">O(1)*</td></tr>
+              <tr><td>Insert / Delete (mid)</td><td class="on">O(n)</td></tr>
+              <tr><td>Space</td><td class="on">O(n)</td></tr>
+            </table>
+          </div>
+          <div style="margin-top:14px">
+            <div class="sec-label">// Use Cases</div>
+            <div class="uses">
+              <span class="use-pill">Sliding Window</span>
+              <span class="use-pill">Two Pointers</span>
+              <span class="use-pill">Prefix Sum</span>
+              <span class="use-pill">Sorting</span>
+              <span class="use-pill">Matrix/Grid</span>
+              <span class="use-pill">Kadane's Algo</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-label">// Key Code Patterns</div>
+        <div class="code-block"><pre><span class="cm">// Declaration & initialization</span>
+<span class="kw">int</span>[] arr = {<span class="num">10</span>, <span class="num">25</span>, <span class="num">42</span>, <span class="num">17</span>, <span class="num">38</span>, <span class="num">55</span>};
+<span class="kw">int</span>[] zeros = <span class="kw">new</span> <span class="kw">int</span>[<span class="num">10</span>];                 <span class="cm">// default 0</span>
+<span class="tp">ArrayList</span>&lt;<span class="tp">Integer</span>&gt; list = <span class="kw">new</span> <span class="tp">ArrayList</span>&lt;&gt;(); <span class="cm">// dynamic</span>
+
+<span class="cm">// ── Two-Pointer Pattern (sorted pair sum) ────────────────</span>
+<span class="kw">int</span> l = <span class="num">0</span>, r = arr.length - <span class="num">1</span>;
+<span class="kw">while</span> (l &lt; r) {
+    <span class="kw">int</span> sum = arr[l] + arr[r];
+    <span class="kw">if</span>      (sum == target) <span class="kw">return new</span> <span class="kw">int</span>[]{l, r};
+    <span class="kw">else if</span> (sum &lt;  target) l++;
+    <span class="kw">else</span>                    r--;
+}
+
+<span class="cm">// ── Sliding Window (max sum of size k) ───────────────────</span>
+<span class="kw">int</span> windowSum = <span class="num">0</span>, maxSum = <span class="tp">Integer</span>.MIN_VALUE;
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; k;       i++) windowSum += arr[i];
+<span class="kw">for</span> (<span class="kw">int</span> i = k; i &lt; arr.length; i++) {
+    windowSum += arr[i] - arr[i - k];
+    maxSum = <span class="tp">Math</span>.max(maxSum, windowSum);
+}
+
+<span class="cm">// ── Prefix Sum (range query O(1)) ────────────────────────</span>
+<span class="kw">int</span>[] pre = <span class="kw">new</span> <span class="kw">int</span>[arr.length + <span class="num">1</span>];
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; arr.length; i++)
+    pre[i + <span class="num">1</span>] = pre[i] + arr[i];
+<span class="kw">int</span> rangeSum = pre[r + <span class="num">1</span>] - pre[l]; <span class="cm">// sum of [l..r]</span>
+
+<span class="cm">// ── Kadane's Algorithm (max subarray) ────────────────────</span>
+<span class="kw">int</span> maxSoFar = arr[<span class="num">0</span>], curr = arr[<span class="num">0</span>];
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt; arr.length; i++) {
+    curr    = <span class="tp">Math</span>.max(arr[i], curr + arr[i]);
+    maxSoFar = <span class="tp">Math</span>.max(maxSoFar, curr);
+}
+
+<span class="cm">// ── Useful utilities ─────────────────────────────────────</span>
+<span class="tp">Arrays</span>.sort(arr);                      <span class="cm">// O(n log n)</span>
+<span class="tp">Arrays</span>.fill(arr, <span class="num">0</span>);                   <span class="cm">// fill all</span>
+<span class="tp">Arrays</span>.copyOfRange(arr, l, r);         <span class="cm">// subarray</span>
+<span class="tp">Arrays</span>.binarySearch(arr, target);      <span class="cm">// O(log n), sorted only</span></pre></div>
+      </div>
+
+      <div>
+        <div class="sec-label">// Deep Insights</div>
+        <div class="tips">
+          <div class="tip"><span class="tip-star">★</span><span>Use <code>ArrayList</code> when size is unknown — it's backed by an array and resizes ×1.5; amortized O(1) add.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span><code>Arrays.sort()</code> uses Dual-Pivot QuickSort for primitives (O(n log n)) but TimSort for objects — stable.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>Prefix sum = trade O(n) preprocessing for O(1) range queries. Essential for subarray sum problems.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>Sliding window: two indices, expand right pointer, shrink left pointer to maintain the constraint — O(n) total.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>For 2D matrices use <code>int[][] grid = new int[rows][cols]</code>. Access is <code>grid[row][col]</code> — row-major order.</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 2. HASH MAP                                                 -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="ds-card a-teal" id="hashmap">
+    <div class="ds-header">
+      <div class="ds-num">2</div>
+      <div class="ds-title-group">
+        <div class="ds-title">Hash Map</div>
+        <div class="ds-badge">Key-Value · Hash Table</div>
+      </div>
+      <div class="ds-tag">O(1) average get/put</div>
+    </div>
+    <div class="ds-body">
+
+      <div class="mental-model">
+        <div class="mental-icon">📖</div>
+        <div>
+          <div class="mental-label">Mental Model</div>
+          <div class="mental-text">Think of a <strong>dictionary</strong>: you jump directly to the word — no reading every page. The hash function converts a key into a page number (bucket index) instantly, giving O(1) average access.</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="sec-label">// Visual — hash function → bucket</div>
+          <div class="visual-box">
+            <svg viewBox="0 0 380 120" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr-t" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+                  <path d="M0,0 L7,3.5 L0,7 Z" fill="#2dd4bf"/>
+                </marker>
+              </defs>
+              <g font-family="JetBrains Mono,monospace" font-size="11">
+                <!-- keys -->
+                <rect x="5"  y="15" width="70" height="20" rx="3" fill="#111827" stroke="#2a3f5f"/>
+                <text x="40" y="29" fill="#e2e8f0" text-anchor="middle">"apple"</text>
+                <rect x="5"  y="42" width="70" height="20" rx="3" fill="#111827" stroke="#2a3f5f"/>
+                <text x="40" y="56" fill="#e2e8f0" text-anchor="middle">"cat"</text>
+                <rect x="5"  y="69" width="70" height="20" rx="3" fill="#111827" stroke="#2a3f5f"/>
+                <text x="40" y="83" fill="#e2e8f0" text-anchor="middle">"dog"</text>
+                <rect x="5"  y="96" width="70" height="20" rx="3" fill="#111827" stroke="#2a3f5f"/>
+                <text x="40" y="110" fill="#e2e8f0" text-anchor="middle">"zip"</text>
+                <!-- hash box -->
+                <rect x="95" y="45" width="60" height="40" rx="5" fill="#0d2a28" stroke="#2dd4bf" stroke-width="1"/>
+                <text x="125" y="63" fill="#2dd4bf" text-anchor="middle" font-weight="700">hash()</text>
+                <text x="125" y="77" fill="#94a3b8" text-anchor="middle" font-size="9">% buckets</text>
+                <!-- lines from keys to hash -->
+                <line x1="75" y1="25"  x2="95"  y2="55"  stroke="#2a3f5f" stroke-width="0.8"/>
+                <line x1="75" y1="52"  x2="95"  y2="60"  stroke="#2a3f5f" stroke-width="0.8"/>
+                <line x1="75" y1="79"  x2="95"  y2="65"  stroke="#2a3f5f" stroke-width="0.8"/>
+                <line x1="75" y1="106" x2="95"  y2="75"  stroke="#2a3f5f" stroke-width="0.8"/>
+                <!-- buckets -->
+                <g font-size="10">
+                  <rect x="175" y="8"   width="10" height="16" fill="#111827" stroke="#2a3f5f"/>
+                  <text x="170" y="20"  fill="#4a5568" text-anchor="end">0</text>
+                  <rect x="175" y="26"  width="10" height="16" fill="#0d2a28" stroke="#2dd4bf"/>
+                  <text x="170" y="38"  fill="#4a5568" text-anchor="end">1</text>
+                  <rect x="187" y="26" width="80" height="16" rx="2" fill="#0d2a28" stroke="#2dd4bf" stroke-width="0.6"/>
+                  <text x="191" y="38" fill="#2dd4bf">"zip"→1</text>
+                  <rect x="175" y="44"  width="10" height="16" fill="#111827" stroke="#2a3f5f"/>
+                  <text x="170" y="56"  fill="#4a5568" text-anchor="end">2</text>
+                  <rect x="187" y="44" width="80" height="16" rx="2" fill="#0d2a28" stroke="#2dd4bf" stroke-width="0.6"/>
+                  <text x="191" y="56" fill="#2dd4bf">"cat"→2</text>
+                  <rect x="175" y="62"  width="10" height="16" fill="#111827" stroke="#2a3f5f"/>
+                  <text x="170" y="74"  fill="#4a5568" text-anchor="end">3</text>
+                  <rect x="175" y="80"  width="10" height="16" fill="#111827" stroke="#2a3f5f"/>
+                  <text x="170" y="92"  fill="#4a5568" text-anchor="end">4</text>
+                  <rect x="175" y="98"  width="10" height="16" fill="#0d2a28" stroke="#2dd4bf"/>
+                  <text x="170" y="110" fill="#4a5568" text-anchor="end">5</text>
+                  <rect x="187" y="98" width="80" height="16" rx="2" fill="#0d2a28" stroke="#2dd4bf" stroke-width="0.6"/>
+                  <text x="191" y="110" fill="#2dd4bf">"apple"→5</text>
+                </g>
+                <!-- arrows from hash to buckets -->
+                <line x1="155" y1="60" x2="175" y2="35" stroke="#2dd4bf" stroke-width="0.8" marker-end="url(#arr-t)"/>
+                <line x1="155" y1="65" x2="175" y2="53" stroke="#2dd4bf" stroke-width="0.8" marker-end="url(#arr-t)"/>
+                <line x1="155" y1="65" x2="175" y2="107" stroke="#2dd4bf" stroke-width="0.8" marker-end="url(#arr-t)"/>
+                <!-- collision chain note -->
+                <text x="280" y="44" fill="#fb7185" font-size="9">← collision</text>
+                <text x="280" y="56" fill="#fb7185" font-size="9">  chaining</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="sec-label">// Complexity</div>
+          <div class="cmp-wrap">
+            <table class="cmp-table">
+              <tr><td>get / put / remove</td><td class="o1">O(1) avg</td></tr>
+              <tr><td>Worst case (collisions)</td><td class="on">O(n)</td></tr>
+              <tr><td>containsKey / containsValue</td><td class="o1">O(1) avg</td></tr>
+              <tr><td>Iteration (entrySet)</td><td class="on">O(n)</td></tr>
+              <tr><td>TreeMap get/put</td><td class="ologn">O(log n)</td></tr>
+            </table>
+          </div>
+          <div style="margin-top:14px">
+            <div class="sec-label">// Use Cases</div>
+            <div class="uses">
+              <span class="use-pill">Frequency Count</span>
+              <span class="use-pill">Two-Sum</span>
+              <span class="use-pill">Anagram Check</span>
+              <span class="use-pill">Caching / Memo</span>
+              <span class="use-pill">Graph Adjacency</span>
+              <span class="use-pill">Group Anagrams</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-label">// Key Code Patterns</div>
+        <div class="code-block"><pre><span class="cm">// ── Frequency count — merge() idiom ─────────────────────</span>
+<span class="tp">Map</span>&lt;<span class="tp">String</span>, <span class="tp">Integer</span>&gt; freq = <span class="kw">new</span> <span class="tp">HashMap</span>&lt;&gt;();
+<span class="kw">for</span> (<span class="tp">String</span> w : words)
+    freq.merge(w, <span class="num">1</span>, <span class="tp">Integer</span>::sum);  <span class="cm">// cleaner than getOrDefault</span>
+
+<span class="cm">// ── Two-Sum O(n) ─────────────────────────────────────────</span>
+<span class="tp">Map</span>&lt;<span class="tp">Integer</span>, <span class="tp">Integer</span>&gt; seen = <span class="kw">new</span> <span class="tp">HashMap</span>&lt;&gt;();
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; nums.length; i++) {
+    <span class="kw">int</span> need = target - nums[i];
+    <span class="kw">if</span> (seen.containsKey(need))
+        <span class="kw">return new</span> <span class="kw">int</span>[]{seen.get(need), i};
+    seen.put(nums[i], i);
+}
+
+<span class="cm">// ── getOrDefault avoids null-checks ──────────────────────</span>
+<span class="kw">int</span> cnt = freq.getOrDefault(<span class="str">"hello"</span>, <span class="num">0</span>);
+
+<span class="cm">// ── computeIfAbsent for nested maps (graph adj list) ─────</span>
+<span class="tp">Map</span>&lt;<span class="tp">Integer</span>, <span class="tp">List</span>&lt;<span class="tp">Integer</span>&gt;&gt; adj = <span class="kw">new</span> <span class="tp">HashMap</span>&lt;&gt;();
+adj.computeIfAbsent(u, x -&gt; <span class="kw">new</span> <span class="tp">ArrayList</span>&lt;&gt;()).add(v);
+
+<span class="cm">// ── Iterate entries ───────────────────────────────────────</span>
+<span class="kw">for</span> (<span class="tp">Map</span>.<span class="tp">Entry</span>&lt;<span class="tp">String</span>, <span class="tp">Integer</span>&gt; e : freq.entrySet())
+    <span class="tp">System</span>.out.println(e.getKey() + <span class="str">" = "</span> + e.getValue());
+
+<span class="cm">// ── Group Anagrams ────────────────────────────────────────</span>
+<span class="tp">Map</span>&lt;<span class="tp">String</span>, <span class="tp">List</span>&lt;<span class="tp">String</span>&gt;&gt; groups = <span class="kw">new</span> <span class="tp">HashMap</span>&lt;&gt;();
+<span class="kw">for</span> (<span class="tp">String</span> s : strs) {
+    <span class="kw">char</span>[] ch = s.toCharArray();
+    <span class="tp">Arrays</span>.sort(ch);
+    groups.computeIfAbsent(<span class="kw">new</span> <span class="tp">String</span>(ch), k -&gt; <span class="kw">new</span> <span class="tp">ArrayList</span>&lt;&gt;()).add(s);
+}
+
+<span class="cm">// ── LinkedHashMap — insertion order (LRU base) ───────────</span>
+<span class="tp">Map</span>&lt;<span class="tp">Integer</span>, <span class="tp">Integer</span>&gt; lru = <span class="kw">new</span> <span class="tp">LinkedHashMap</span>&lt;&gt;(
+    <span class="num">16</span>, <span class="num">0.75f</span>, <span class="kw">true</span>  <span class="cm">// accessOrder=true for LRU</span>
+) {
+    <span class="kw">protected boolean</span> <span class="fn">removeEldestEntry</span>(<span class="tp">Map</span>.<span class="tp">Entry</span>&lt;<span class="tp">Integer</span>, <span class="tp">Integer</span>&gt; e) {
+        <span class="kw">return</span> size() &gt; capacity;
+    }
+};</pre></div>
+      </div>
+
+      <div>
+        <div class="sec-label">// Deep Insights</div>
+        <div class="tips">
+          <div class="tip"><span class="tip-star">★</span><span><strong>HashMap</strong> unordered · <strong>LinkedHashMap</strong> preserves insertion order · <strong>TreeMap</strong> keeps keys sorted (O(log n)).</span></div>
+          <div class="tip"><span class="tip-star">★</span><span><code>merge(k, 1, Integer::sum)</code> is more elegant than the getOrDefault+put pattern — one line frequency counting.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span><code>computeIfAbsent</code> is perfect for nested maps (adjacency lists, grouping). Avoids 3-line null-check boilerplate.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span><strong>HashSet</strong> is literally a HashMap with a dummy value — same O(1) contains/add/remove. Use it for seen-set in BFS.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>Default load factor 0.75 means rehash at 75% capacity. For performance-critical code, pre-size: <code>new HashMap&lt;&gt;(n * 4/3 + 1)</code>.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 3. STACK                                                    -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="ds-card a-coral" id="stack">
+    <div class="ds-header">
+      <div class="ds-num">3</div>
+      <div class="ds-title-group">
+        <div class="ds-title">Stack</div>
+        <div class="ds-badge">LIFO · Last In First Out</div>
+      </div>
+      <div class="ds-tag">push / pop O(1)</div>
+    </div>
+    <div class="ds-body">
+
+      <div class="mental-model">
+        <div class="mental-icon">🍽️</div>
+        <div>
+          <div class="mental-label">Mental Model</div>
+          <div class="mental-text">Think of a <strong>stack of plates</strong>: you always add or remove from the top. The last plate you put on is the first one you pick up — Last In, First Out. You cannot access the bottom plate without removing all above it.</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="sec-label">// Visual — LIFO structure</div>
+          <div class="visual-box">
+            <svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr-c" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+                  <path d="M0,0 L7,3.5 L0,7 Z" fill="#fb7185"/>
+                </marker>
+              </defs>
+              <g font-family="JetBrains Mono,monospace">
+                <!-- stack walls -->
+                <line x1="70" y1="20" x2="70" y2="110" stroke="#fb7185" stroke-width="1.5"/>
+                <line x1="190" y1="20" x2="190" y2="110" stroke="#fb7185" stroke-width="1.5"/>
+                <line x1="70" y1="110" x2="190" y2="110" stroke="#fb7185" stroke-width="1.5"/>
+                <!-- item 10 (bottom) -->
+                <rect x="70" y="80" width="120" height="30" fill="#161f2e" stroke="#2a3f5f"/>
+                <text x="130" y="100" fill="#94a3b8" text-anchor="middle" font-size="13">10</text>
+                <!-- item 20 -->
+                <rect x="70" y="50" width="120" height="30" fill="#161f2e" stroke="#2a3f5f"/>
+                <text x="130" y="70" fill="#94a3b8" text-anchor="middle" font-size="13">20</text>
+                <!-- item 30 (top - highlighted) -->
+                <rect x="70" y="20" width="120" height="30" fill="#3d0f15" stroke="#fb7185" stroke-width="1.5"/>
+                <text x="130" y="40" fill="#fb7185" text-anchor="middle" font-size="13" font-weight="700">30</text>
+                <!-- TOP label -->
+                <text x="200" y="38" fill="#fb7185" font-size="10" font-weight="700">← TOP</text>
+                <text x="200" y="98" fill="#4a5568" font-size="10">← BOTTOM</text>
+                <!-- push arrow -->
+                <line x1="130" y1="5" x2="130" y2="16" stroke="#fb7185" stroke-width="1.5" marker-end="url(#arr-c)"/>
+                <text x="130" y="5" fill="#fb7185" text-anchor="middle" font-size="9">push()</text>
+                <!-- pop arrow out -->
+                <line x1="260" y1="35" x2="210" y2="35" stroke="#fb7185" stroke-width="1.5"/>
+                <text x="310" y="39" fill="#fb7185" text-anchor="middle" font-size="9">pop() / peek()</text>
+                <!-- Monotonic stack illustration -->
+                <text x="20" y="122" fill="#4a5568" font-size="9" font-family="JetBrains Mono,monospace">monotonic: maintain increasing ↑ or decreasing ↓ invariant</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="sec-label">// Complexity</div>
+          <div class="cmp-wrap">
+            <table class="cmp-table">
+              <tr><td>push</td><td class="o1">O(1)</td></tr>
+              <tr><td>pop / peek</td><td class="o1">O(1)</td></tr>
+              <tr><td>isEmpty</td><td class="o1">O(1)</td></tr>
+              <tr><td>Search</td><td class="on">O(n)</td></tr>
+              <tr><td>Space</td><td class="on">O(n)</td></tr>
+            </table>
+          </div>
+          <div style="margin-top:14px">
+            <div class="sec-label">// Use Cases</div>
+            <div class="uses">
+              <span class="use-pill">Balanced Parens</span>
+              <span class="use-pill">Monotonic Stack</span>
+              <span class="use-pill">DFS Iterative</span>
+              <span class="use-pill">Undo / Redo</span>
+              <span class="use-pill">Expression Eval</span>
+              <span class="use-pill">Next Greater Elem</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-label">// Key Code Patterns</div>
+        <div class="code-block"><pre><span class="cm">// Use ArrayDeque — NEVER use Stack class (legacy, synchronized)</span>
+<span class="tp">Deque</span>&lt;<span class="tp">Integer</span>&gt; stack = <span class="kw">new</span> <span class="tp">ArrayDeque</span>&lt;&gt;();
+stack.push(<span class="num">10</span>);        <span class="cm">// add to top</span>
+stack.pop();           <span class="cm">// remove & return top</span>
+stack.peek();          <span class="cm">// view top, no removal</span>
+stack.isEmpty();       <span class="cm">// check empty</span>
+
+<span class="cm">// ── Valid Parentheses ─────────────────────────────────────</span>
+<span class="kw">public boolean</span> <span class="fn">isValid</span>(<span class="tp">String</span> s) {
+    <span class="tp">Deque</span>&lt;<span class="tp">Character</span>&gt; stack = <span class="kw">new</span> <span class="tp">ArrayDeque</span>&lt;&gt;();
+    <span class="kw">for</span> (<span class="kw">char</span> c : s.toCharArray()) {
+        <span class="kw">if</span> (<span class="str">"([{"</span>.indexOf(c) &gt;= <span class="num">0</span>) {
+            stack.push(c);
+        } <span class="kw">else</span> {
+            <span class="kw">if</span> (stack.isEmpty()) <span class="kw">return false</span>;
+            <span class="kw">char</span> top = stack.pop();
+            <span class="kw">if</span> (c == <span class="str">')'</span> &amp;&amp; top != <span class="str">'('</span>) <span class="kw">return false</span>;
+            <span class="kw">if</span> (c == <span class="str">']'</span> &amp;&amp; top != <span class="str">'['</span>) <span class="kw">return false</span>;
+            <span class="kw">if</span> (c == <span class="str">'}'</span> &amp;&amp; top != <span class="str">'{'</span>) <span class="kw">return false</span>;
+        }
+    }
+    <span class="kw">return</span> stack.isEmpty();
+}
+
+<span class="cm">// ── Monotonic Stack — Next Greater Element O(n) ───────────</span>
+<span class="kw">int</span>[] nextGreater = <span class="kw">new</span> <span class="kw">int</span>[nums.length];
+<span class="tp">Arrays</span>.fill(nextGreater, -<span class="num">1</span>);
+<span class="tp">Deque</span>&lt;<span class="tp">Integer</span>&gt; mono = <span class="kw">new</span> <span class="tp">ArrayDeque</span>&lt;&gt;(); <span class="cm">// stores indices</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; nums.length; i++) {
+    <span class="kw">while</span> (!mono.isEmpty() &amp;&amp; nums[mono.peek()] &lt; nums[i])
+        nextGreater[mono.pop()] = nums[i];
+    mono.push(i);
+}
+
+<span class="cm">// ── DFS Iterative (avoids stack overflow) ─────────────────</span>
+<span class="tp">Deque</span>&lt;<span class="tp">Integer</span>&gt; dfs = <span class="kw">new</span> <span class="tp">ArrayDeque</span>&lt;&gt;();
+dfs.push(start);
+<span class="kw">while</span> (!dfs.isEmpty()) {
+    <span class="kw">int</span> node = dfs.pop();
+    <span class="kw">if</span> (visited[node]) <span class="kw">continue</span>;
+    visited[node] = <span class="kw">true</span>;
+    <span class="kw">for</span> (<span class="kw">int</span> neighbor : adj.get(node))
+        <span class="kw">if</span> (!visited[neighbor]) dfs.push(neighbor);
+}</pre></div>
+      </div>
+
+      <div>
+        <div class="sec-label">// Deep Insights</div>
+        <div class="tips">
+          <div class="tip"><span class="tip-star">★</span><span><code>ArrayDeque</code> is faster than <code>Stack</code> — Stack extends Vector which is fully synchronized (slow for single-thread).</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>Monotonic stack solves "next/previous greater/smaller element" in O(n) instead of O(n²) brute force.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>DFS iteratively replaces the recursion call-stack with an explicit stack — prevents StackOverflowError on large graphs.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>Always <code>peek()</code> before <code>pop()</code> when you need the value AND need to check it — avoids double pop bugs.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 4. QUEUE                                                    -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="ds-card a-blue" id="queue">
+    <div class="ds-header">
+      <div class="ds-num">4</div>
+      <div class="ds-title-group">
+        <div class="ds-title">Queue</div>
+        <div class="ds-badge">FIFO · First In First Out</div>
+      </div>
+      <div class="ds-tag">offer / poll O(1)</div>
+    </div>
+    <div class="ds-body">
+
+      <div class="mental-model">
+        <div class="mental-icon">🏪</div>
+        <div>
+          <div class="mental-label">Mental Model</div>
+          <div class="mental-text">Think of a <strong>checkout line</strong>: the first person in line is served first. New people join the back, service happens at the front. BFS uses this to explore nodes level-by-level — nearest nodes first.</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="sec-label">// Visual — FIFO + BFS levels</div>
+          <div class="visual-box">
+            <svg viewBox="0 0 360 125" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr-b" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+                  <path d="M0,0 L7,3.5 L0,7 Z" fill="#60a5fa"/>
+                </marker>
+                <marker id="arr-bl" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="180">
+                  <path d="M0,3.5 L7,0 L7,7 Z" fill="#60a5fa"/>
+                </marker>
+              </defs>
+              <g font-family="JetBrains Mono,monospace" font-size="12">
+                <!-- FIFO queue cells -->
+                <!-- dequeue arrow -->
+                <line x1="5" y1="38" x2="28" y2="38" stroke="#60a5fa" stroke-width="1.5" marker-end="url(#arr-b)"/>
+                <text x="5" y="52" fill="#60a5fa" font-size="9">poll()</text>
+                <!-- cell FRONT -->
+                <rect x="30" y="22" width="52" height="32" rx="3" fill="#0f1e3d" stroke="#60a5fa" stroke-width="1.5"/>
+                <text x="56" y="43" fill="#60a5fa" text-anchor="middle" font-weight="700">10</text>
+                <text x="56" y="68" fill="#60a5fa" text-anchor="middle" font-size="9">FRONT</text>
+                <!-- cell 2 -->
+                <rect x="86" y="22" width="52" height="32" rx="3" fill="#111827" stroke="#2a3f5f"/>
+                <text x="112" y="43" fill="#e2e8f0" text-anchor="middle">20</text>
+                <!-- cell 3 -->
+                <rect x="142" y="22" width="52" height="32" rx="3" fill="#111827" stroke="#2a3f5f"/>
+                <text x="168" y="43" fill="#e2e8f0" text-anchor="middle">30</text>
+                <!-- cell REAR -->
+                <rect x="198" y="22" width="52" height="32" rx="3" fill="#0f1e3d" stroke="#a78bfa" stroke-width="1.2"/>
+                <text x="224" y="43" fill="#a78bfa" text-anchor="middle" font-weight="700">40</text>
+                <text x="224" y="68" fill="#a78bfa" text-anchor="middle" font-size="9">REAR</text>
+                <!-- enqueue arrow -->
+                <line x1="252" y1="38" x2="272" y2="38" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#arr-b)"/>
+                <text x="255" y="52" fill="#a78bfa" font-size="9">offer()</text>
+
+                <!-- BFS level visualization -->
+                <text x="180" y="85" fill="#4a5568" text-anchor="middle" font-size="9">BFS processes level-by-level: snapshot size() before inner loop</text>
+                <rect x="30" y="92" width="45" height="22" rx="3" fill="#0d1117" stroke="#60a5fa"/>
+                <text x="52" y="107" fill="#60a5fa" text-anchor="middle" font-size="10">lvl 0</text>
+                <rect x="82" y="92" width="45" height="22" rx="3" fill="#0d1117" stroke="#60a5fa" stroke-opacity="0.6"/>
+                <text x="104" y="107" fill="#60a5fa" text-anchor="middle" font-size="10" opacity="0.6">lvl 1</text>
+                <rect x="134" y="92" width="45" height="22" rx="3" fill="#0d1117" stroke="#60a5fa" stroke-opacity="0.3"/>
+                <text x="156" y="107" fill="#60a5fa" text-anchor="middle" font-size="10" opacity="0.3">lvl 2</text>
+                <text x="186" y="107" fill="#4a5568" font-size="10">···</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="sec-label">// Complexity</div>
+          <div class="cmp-wrap">
+            <table class="cmp-table">
+              <tr><td>offer (enqueue)</td><td class="o1">O(1)</td></tr>
+              <tr><td>poll (dequeue)</td><td class="o1">O(1)</td></tr>
+              <tr><td>peek (front)</td><td class="o1">O(1)</td></tr>
+              <tr><td>Search</td><td class="on">O(n)</td></tr>
+              <tr><td>PriorityQueue poll</td><td class="ologn">O(log n)</td></tr>
+            </table>
+          </div>
+          <div style="margin-top:14px">
+            <div class="sec-label">// Use Cases</div>
+            <div class="uses">
+              <span class="use-pill">BFS</span>
+              <span class="use-pill">Level-Order Tree</span>
+              <span class="use-pill">Sliding Window Max</span>
+              <span class="use-pill">Task Scheduling</span>
+              <span class="use-pill">Producer-Consumer</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-label">// Key Code Patterns</div>
+        <div class="code-block"><pre><span class="cm">// Use ArrayDeque as Queue (prefer offer/poll over add/remove)</span>
+<span class="tp">Queue</span>&lt;<span class="tp">Integer</span>&gt; q = <span class="kw">new</span> <span class="tp">ArrayDeque</span>&lt;&gt;();
+q.offer(<span class="num">10</span>);   <span class="cm">// enqueue — returns false on failure (safe)</span>
+q.poll();    <span class="cm">// dequeue — returns null if empty (safe)</span>
+q.peek();    <span class="cm">// view front — returns null if empty (safe)</span>
+
+<span class="cm">// ── BFS — Level-Order Tree Traversal ─────────────────────</span>
+<span class="kw">public</span> <span class="tp">List</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Integer</span>&gt;&gt; <span class="fn">levelOrder</span>(<span class="tp">TreeNode</span> root) {
+    <span class="tp">List</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Integer</span>&gt;&gt; result = <span class="kw">new</span> <span class="tp">ArrayList</span>&lt;&gt;();
+    <span class="kw">if</span> (root == <span class="kw">null</span>) <span class="kw">return</span> result;
+    <span class="tp">Queue</span>&lt;<span class="tp">TreeNode</span>&gt; bfs = <span class="kw">new</span> <span class="tp">ArrayDeque</span>&lt;&gt;();
+    bfs.offer(root);
+    <span class="kw">while</span> (!bfs.isEmpty()) {
+        <span class="kw">int</span> size = bfs.size();          <span class="cm">// snapshot current level size</span>
+        <span class="tp">List</span>&lt;<span class="tp">Integer</span>&gt; level = <span class="kw">new</span> <span class="tp">ArrayList</span>&lt;&gt;();
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; size; i++) {
+            <span class="tp">TreeNode</span> node = bfs.poll();
+            level.add(node.val);
+            <span class="kw">if</span> (node.left  != <span class="kw">null</span>) bfs.offer(node.left);
+            <span class="kw">if</span> (node.right != <span class="kw">null</span>) bfs.offer(node.right);
+        }
+        result.add(level);
+    }
+    <span class="kw">return</span> result;
+}
+
+<span class="cm">// ── Deque — Sliding Window Maximum ───────────────────────</span>
+<span class="tp">Deque</span>&lt;<span class="tp">Integer</span>&gt; dq = <span class="kw">new</span> <span class="tp">ArrayDeque</span>&lt;&gt;(); <span class="cm">// stores indices</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; nums.length; i++) {
+    <span class="kw">while</span> (!dq.isEmpty() &amp;&amp; nums[dq.peekLast()] &lt; nums[i])
+        dq.pollLast();                     <span class="cm">// remove smaller from back</span>
+    dq.offerLast(i);
+    <span class="kw">if</span> (dq.peekFirst() == i - k)
+        dq.pollFirst();                    <span class="cm">// remove out-of-window</span>
+    <span class="kw">if</span> (i &gt;= k - <span class="num">1</span>)
+        result[i - k + <span class="num">1</span>] = nums[dq.peekFirst()];
+}</pre></div>
+      </div>
+
+      <div>
+        <div class="sec-label">// Deep Insights</div>
+        <div class="tips">
+          <div class="tip"><span class="tip-star">★</span><span><code>offer/poll</code> return null/false on failure. <code>add/remove</code> throw exceptions. Always prefer offer/poll for safety.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span><strong>Snapshot</strong> <code>bfs.size()</code> before the inner loop — this processes exactly one BFS level without being confused by newly added nodes.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span><code>Deque</code> (ArrayDeque) can act as both Stack and Queue — it's the single most versatile collection in Java.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span><code>PriorityQueue</code> is a heap-backed Queue — use for Dijkstra, top-k, or when "next best element" ordering is needed.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 5. LINKED LIST                                              -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="ds-card a-green" id="linkedlist">
+    <div class="ds-header">
+      <div class="ds-num">5</div>
+      <div class="ds-title-group">
+        <div class="ds-title">Linked List</div>
+        <div class="ds-badge">Dynamic · Node Chain</div>
+      </div>
+      <div class="ds-tag">O(1) insert/delete at head</div>
+    </div>
+    <div class="ds-body">
+
+      <div class="mental-model">
+        <div class="mental-icon">🔍</div>
+        <div>
+          <div class="mental-label">Mental Model</div>
+          <div class="mental-text">Think of a <strong>treasure hunt</strong>: each clue tells you where the next clue is. You cannot jump to clue #5 without following the chain from the start. Non-contiguous memory — nodes can be anywhere in the heap.</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="sec-label">// Visual — nodes + fast/slow pointers</div>
+          <div class="visual-box">
+            <svg viewBox="0 0 360 125" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr-g" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto">
+                  <path d="M0,0 L7,3.5 L0,7 Z" fill="#86efac"/>
+                </marker>
+                <marker id="arr-g2" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto">
+                  <path d="M0,0 L7,3.5 L0,7 Z" fill="#60a5fa"/>
+                </marker>
+                <marker id="arr-g3" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto">
+                  <path d="M0,0 L7,3.5 L0,7 Z" fill="#fb7185"/>
+                </marker>
+              </defs>
+              <g font-family="JetBrains Mono,monospace">
+                <!-- Node boxes: val | ptr -->
+                <!-- node 1 (HEAD) -->
+                <rect x="10" y="30" width="42" height="30" rx="3" fill="#0d2a1c" stroke="#86efac" stroke-width="1.5"/>
+                <text x="24" y="50" fill="#86efac" text-anchor="middle" font-size="13" font-weight="700">1</text>
+                <rect x="34" y="30" width="18" height="30" rx="0" fill="#0a1e14" stroke="#86efac" stroke-width="0.5"/>
+                <text x="43" y="50" fill="#94a3b8" text-anchor="middle" font-size="8">→</text>
+                <text x="31" y="72" fill="#86efac" text-anchor="middle" font-size="9">HEAD</text>
+                <!-- arrow 1→2 -->
+                <line x1="52" y1="45" x2="66" y2="45" stroke="#86efac" stroke-width="1.2" marker-end="url(#arr-g)"/>
+                <!-- node 2 -->
+                <rect x="67" y="30" width="42" height="30" rx="3" fill="#161f2e" stroke="#2a3f5f"/>
+                <text x="81" y="50" fill="#e2e8f0" text-anchor="middle" font-size="13">2</text>
+                <rect x="91" y="30" width="18" height="30" fill="#0d1117" stroke="#2a3f5f" stroke-width="0.5"/>
+                <text x="100" y="50" fill="#94a3b8" text-anchor="middle" font-size="8">→</text>
+                <!-- arrow 2→3 -->
+                <line x1="109" y1="45" x2="123" y2="45" stroke="#86efac" stroke-width="1.2" marker-end="url(#arr-g)"/>
+                <!-- node 3 (SLOW pointer) -->
+                <rect x="124" y="30" width="42" height="30" rx="3" fill="#161f2e" stroke="#60a5fa" stroke-width="1.5"/>
+                <text x="138" y="50" fill="#e2e8f0" text-anchor="middle" font-size="13">3</text>
+                <rect x="148" y="30" width="18" height="30" fill="#0d1117" stroke="#60a5fa" stroke-width="0.5"/>
+                <text x="157" y="50" fill="#94a3b8" text-anchor="middle" font-size="8">→</text>
+                <text x="145" y="72" fill="#60a5fa" text-anchor="middle" font-size="9">slow</text>
+                <!-- arrow 3→4 -->
+                <line x1="166" y1="45" x2="180" y2="45" stroke="#86efac" stroke-width="1.2" marker-end="url(#arr-g)"/>
+                <!-- node 4 -->
+                <rect x="181" y="30" width="42" height="30" rx="3" fill="#161f2e" stroke="#2a3f5f"/>
+                <text x="195" y="50" fill="#e2e8f0" text-anchor="middle" font-size="13">4</text>
+                <rect x="205" y="30" width="18" height="30" fill="#0d1117" stroke="#2a3f5f" stroke-width="0.5"/>
+                <text x="214" y="50" fill="#94a3b8" text-anchor="middle" font-size="8">→</text>
+                <!-- arrow 4→5 -->
+                <line x1="223" y1="45" x2="237" y2="45" stroke="#86efac" stroke-width="1.2" marker-end="url(#arr-g)"/>
+                <!-- node 5 (FAST pointer) -->
+                <rect x="238" y="30" width="42" height="30" rx="3" fill="#161f2e" stroke="#fb7185" stroke-width="1.5"/>
+                <text x="252" y="50" fill="#e2e8f0" text-anchor="middle" font-size="13">5</text>
+                <rect x="262" y="30" width="18" height="30" fill="#0d1117" stroke="#fb7185" stroke-width="0.5"/>
+                <text x="271" y="50" fill="#94a3b8" text-anchor="middle" font-size="8">→</text>
+                <text x="259" y="72" fill="#fb7185" text-anchor="middle" font-size="9">fast</text>
+                <!-- null -->
+                <text x="290" y="50" fill="#4a5568" font-size="11" font-weight="700">null</text>
+
+                <!-- Reversal diagram -->
+                <text x="10" y="95" fill="#94a3b8" font-size="9" font-family="JetBrains Mono,monospace">reversal: prev ← curr  ,  save next before rewire</text>
+                <text x="10" y="110" fill="#86efac" font-size="9" font-family="JetBrains Mono,monospace">null ← 1 ← 2 ← 3 ← 4 ← 5   (new HEAD = 5)</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="sec-label">// Complexity</div>
+          <div class="cmp-wrap">
+            <table class="cmp-table">
+              <tr><td>Insert / Delete at head</td><td class="o1">O(1)</td></tr>
+              <tr><td>Insert / Delete at pos</td><td class="on">O(n)</td></tr>
+              <tr><td>Access by index</td><td class="on">O(n)</td></tr>
+              <tr><td>Search</td><td class="on">O(n)</td></tr>
+              <tr><td>Space (extra pointer)</td><td class="on">O(n)</td></tr>
+            </table>
+          </div>
+          <div style="margin-top:14px">
+            <div class="sec-label">// Use Cases</div>
+            <div class="uses">
+              <span class="use-pill">LRU Cache</span>
+              <span class="use-pill">Cycle Detection</span>
+              <span class="use-pill">Merge Sorted</span>
+              <span class="use-pill">Reverse Sublist</span>
+              <span class="use-pill">Fast/Slow Pointer</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-label">// Key Code Patterns</div>
+        <div class="code-block"><pre><span class="cm">// Node definition</span>
+<span class="kw">class</span> <span class="tp">ListNode</span> {
+    <span class="kw">int</span> val;
+    <span class="tp">ListNode</span> next;
+    <span class="tp">ListNode</span>(<span class="kw">int</span> v) { val = v; }
+}
+
+<span class="cm">// ── Reverse Linked List (iterative) ─────────────────────</span>
+<span class="kw">public</span> <span class="tp">ListNode</span> <span class="fn">reverse</span>(<span class="tp">ListNode</span> head) {
+    <span class="tp">ListNode</span> prev = <span class="kw">null</span>, curr = head;
+    <span class="kw">while</span> (curr != <span class="kw">null</span>) {
+        <span class="tp">ListNode</span> nxt = curr.next;  <span class="cm">// save next BEFORE rewire</span>
+        curr.next = prev;          <span class="cm">// rewire pointer</span>
+        prev = curr;               <span class="cm">// advance prev</span>
+        curr = nxt;                <span class="cm">// advance curr</span>
+    }
+    <span class="kw">return</span> prev;                   <span class="cm">// prev is new head</span>
+}
+
+<span class="cm">// ── Floyd's Cycle Detection ───────────────────────────────</span>
+<span class="kw">public boolean</span> <span class="fn">hasCycle</span>(<span class="tp">ListNode</span> head) {
+    <span class="tp">ListNode</span> slow = head, fast = head;
+    <span class="kw">while</span> (fast != <span class="kw">null</span> &amp;&amp; fast.next != <span class="kw">null</span>) {
+        slow = slow.next;          <span class="cm">// moves 1 step</span>
+        fast = fast.next.next;     <span class="cm">// moves 2 steps</span>
+        <span class="kw">if</span> (slow == fast) <span class="kw">return true</span>;
+    }
+    <span class="kw">return false</span>;
+}
+
+<span class="cm">// ── Find Middle Node (fast/slow) ─────────────────────────</span>
+<span class="tp">ListNode</span> slow = head, fast = head;
+<span class="kw">while</span> (fast != <span class="kw">null</span> &amp;&amp; fast.next != <span class="kw">null</span>) {
+    slow = slow.next;
+    fast = fast.next.next;
+}
+<span class="cm">// slow is now the middle node</span>
+
+<span class="cm">// ── Dummy Head — cleanest way to handle edge cases ───────</span>
+<span class="tp">ListNode</span> dummy = <span class="kw">new</span> <span class="tp">ListNode</span>(<span class="num">0</span>);
+dummy.next = head;
+<span class="tp">ListNode</span> curr = dummy;
+<span class="cm">// ... operations ...</span>
+<span class="kw">return</span> dummy.next; <span class="cm">// skip dummy to return real head</span></pre></div>
+      </div>
+
+      <div>
+        <div class="sec-label">// Deep Insights</div>
+        <div class="tips">
+          <div class="tip"><span class="tip-star">★</span><span>Always use a <strong>dummy head node</strong> — eliminates all null-pointer edge cases when inserting/deleting at the head.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>Cycle entry point: after slow/fast meet, reset one pointer to head, walk both 1 step at a time — they meet at cycle start.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span><strong>Draw the pointer rewires on paper before coding.</strong> The exact order of prev/curr/next assignments determines correctness.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>Java's <code>LinkedList</code> implements <code>Deque</code> — for interview problems, implement <code>ListNode</code> from scratch.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 6. TREE                                                     -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="ds-card a-amber" id="tree">
+    <div class="ds-header">
+      <div class="ds-num">6</div>
+      <div class="ds-title-group">
+        <div class="ds-title">Tree  &amp;  Binary Search Tree</div>
+        <div class="ds-badge">Hierarchical · Recursive Structure</div>
+      </div>
+      <div class="ds-tag">BST search O(log n) avg</div>
+    </div>
+    <div class="ds-body">
+
+      <div class="mental-model">
+        <div class="mental-icon">🌳</div>
+        <div>
+          <div class="mental-label">Mental Model</div>
+          <div class="mental-text">Think of a <strong>company org chart</strong>: one CEO (root), each manager has reports (children), every employee has exactly one boss (parent). In a BST: left subtree has smaller values, right subtree has larger — every lookup is a binary decision.</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="sec-label">// Visual — BST + traversal orders</div>
+          <div class="visual-box">
+            <svg viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr-a" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                  <path d="M0,0 L6,3 L0,6 Z" fill="#2a3f5f"/>
+                </marker>
+              </defs>
+              <g font-family="JetBrains Mono,monospace">
+                <!-- Edges -->
+                <line x1="130" y1="32" x2="72"  y2="68" stroke="#2a3f5f" stroke-width="1.2" marker-end="url(#arr-a)"/>
+                <line x1="130" y1="32" x2="188" y2="68" stroke="#2a3f5f" stroke-width="1.2" marker-end="url(#arr-a)"/>
+                <line x1="72"  y1="82" x2="38"  y2="118" stroke="#2a3f5f" stroke-width="1.2" marker-end="url(#arr-a)"/>
+                <line x1="72"  y1="82" x2="106" y2="118" stroke="#2a3f5f" stroke-width="1.2" marker-end="url(#arr-a)"/>
+                <line x1="188" y1="82" x2="154" y2="118" stroke="#2a3f5f" stroke-width="1.2" marker-end="url(#arr-a)"/>
+                <line x1="188" y1="82" x2="222" y2="118" stroke="#2a3f5f" stroke-width="1.2" marker-end="url(#arr-a)"/>
+                <!-- Nodes -->
+                <!-- root 50 -->
+                <circle cx="130" cy="22" r="18" fill="#2d1e0a" stroke="#fbbf24" stroke-width="2"/>
+                <text x="130" y="27" fill="#fbbf24" text-anchor="middle" font-size="13" font-weight="700">50</text>
+                <text x="130" y="7" fill="#fbbf24" text-anchor="middle" font-size="9">root</text>
+                <!-- 30 -->
+                <circle cx="72" cy="76" r="16" fill="#161f2e" stroke="#fbbf24" stroke-opacity="0.5" stroke-width="1"/>
+                <text x="72" y="81" fill="#e2e8f0" text-anchor="middle" font-size="12">30</text>
+                <!-- 70 -->
+                <circle cx="188" cy="76" r="16" fill="#161f2e" stroke="#fbbf24" stroke-opacity="0.5" stroke-width="1"/>
+                <text x="188" y="81" fill="#e2e8f0" text-anchor="middle" font-size="12">70</text>
+                <!-- leaves -->
+                <circle cx="38"  cy="126" r="14" fill="#111827" stroke="#2a3f5f"/>
+                <text x="38"  y="131" fill="#94a3b8" text-anchor="middle" font-size="12">20</text>
+                <circle cx="106" cy="126" r="14" fill="#111827" stroke="#2a3f5f"/>
+                <text x="106" y="131" fill="#94a3b8" text-anchor="middle" font-size="12">40</text>
+                <circle cx="154" cy="126" r="14" fill="#111827" stroke="#2a3f5f"/>
+                <text x="154" y="131" fill="#94a3b8" text-anchor="middle" font-size="12">60</text>
+                <circle cx="222" cy="126" r="14" fill="#111827" stroke="#2a3f5f"/>
+                <text x="222" y="131" fill="#94a3b8" text-anchor="middle" font-size="12">80</text>
+
+                <!-- BST property arrows -->
+                <text x="15"  y="148" fill="#60a5fa" font-size="9">←smaller</text>
+                <text x="195" y="148" fill="#fb7185" font-size="9">larger→</text>
+
+                <!-- Traversal results -->
+                <rect x="250" y="20" width="105" height="130" rx="5" fill="#0d1117" stroke="#2a3f5f"/>
+                <text x="302" y="38" fill="#94a3b8" text-anchor="middle" font-size="9" font-weight="700">TRAVERSALS</text>
+                <text x="258" y="58"  fill="#86efac" font-size="9" font-weight="700">In-order:</text>
+                <text x="258" y="70"  fill="#e2e8f0" font-size="9">20 30 40 50 60 70 80</text>
+                <text x="258" y="88"  fill="#60a5fa" font-size="9" font-weight="700">Pre-order:</text>
+                <text x="258" y="100" fill="#e2e8f0" font-size="9">50 30 20 40 70 60 80</text>
+                <text x="258" y="118" fill="#fb7185" font-size="9" font-weight="700">Post-order:</text>
+                <text x="258" y="130" fill="#e2e8f0" font-size="9">20 40 30 60 80 70 50</text>
+                <text x="258" y="145" fill="#fbbf24" font-size="9">In-order BST = sorted ✓</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="sec-label">// Complexity (balanced BST)</div>
+          <div class="cmp-wrap">
+            <table class="cmp-table">
+              <tr><td>Search</td><td class="ologn">O(log n) avg</td></tr>
+              <tr><td>Insert</td><td class="ologn">O(log n) avg</td></tr>
+              <tr><td>Delete</td><td class="ologn">O(log n) avg</td></tr>
+              <tr><td>Worst (skewed)</td><td class="on">O(n)</td></tr>
+              <tr><td>TreeMap / TreeSet</td><td class="ologn">O(log n)</td></tr>
+              <tr><td>Height (balanced)</td><td class="ologn">O(log n)</td></tr>
+            </table>
+          </div>
+          <div style="margin-top:14px">
+            <div class="sec-label">// Use Cases</div>
+            <div class="uses">
+              <span class="use-pill">In-order Traversal</span>
+              <span class="use-pill">Lowest Common Ancestor</span>
+              <span class="use-pill">Max Depth</span>
+              <span class="use-pill">Path Sum</span>
+              <span class="use-pill">Serialize/Deserialize</span>
+              <span class="use-pill">Validate BST</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-label">// Key Code Patterns</div>
+        <div class="code-block"><pre><span class="cm">// TreeNode definition</span>
+<span class="kw">class</span> <span class="tp">TreeNode</span> {
+    <span class="kw">int</span> val;
+    <span class="tp">TreeNode</span> left, right;
+    <span class="tp">TreeNode</span>(<span class="kw">int</span> v) { val = v; }
+}
+
+<span class="cm">// ── DFS Traversals (recursive) ───────────────────────────</span>
+<span class="kw">void</span> <span class="fn">inorder</span>(<span class="tp">TreeNode</span> node) {               <span class="cm">// Left → Root → Right</span>
+    <span class="kw">if</span> (node == <span class="kw">null</span>) <span class="kw">return</span>;
+    <span class="fn">inorder</span>(node.left);
+    process(node.val);                        <span class="cm">// gives SORTED order in BST</span>
+    <span class="fn">inorder</span>(node.right);
+}
+
+<span class="kw">void</span> <span class="fn">preorder</span>(<span class="tp">TreeNode</span> node) {              <span class="cm">// Root → Left → Right</span>
+    <span class="kw">if</span> (node == <span class="kw">null</span>) <span class="kw">return</span>;
+    process(node.val);                        <span class="cm">// useful for serialization</span>
+    <span class="fn">preorder</span>(node.left);
+    <span class="fn">preorder</span>(node.right);
+}
+
+<span class="kw">void</span> <span class="fn">postorder</span>(<span class="tp">TreeNode</span> node) {             <span class="cm">// Left → Right → Root</span>
+    <span class="kw">if</span> (node == <span class="kw">null</span>) <span class="kw">return</span>;
+    <span class="fn">postorder</span>(node.left);
+    <span class="fn">postorder</span>(node.right);
+    process(node.val);                        <span class="cm">// useful for deletion</span>
+}
+
+<span class="cm">// ── Maximum Depth ─────────────────────────────────────────</span>
+<span class="kw">public int</span> <span class="fn">maxDepth</span>(<span class="tp">TreeNode</span> root) {
+    <span class="kw">if</span> (root == <span class="kw">null</span>) <span class="kw">return</span> <span class="num">0</span>;
+    <span class="kw">return</span> <span class="num">1</span> + <span class="tp">Math</span>.max(<span class="fn">maxDepth</span>(root.left), <span class="fn">maxDepth</span>(root.right));
+}
+
+<span class="cm">// ── Validate BST (pass min/max bounds down) ───────────────</span>
+<span class="kw">public boolean</span> <span class="fn">isValidBST</span>(<span class="tp">TreeNode</span> root) {
+    <span class="kw">return</span> <span class="fn">validate</span>(root, <span class="tp">Long</span>.MIN_VALUE, <span class="tp">Long</span>.MAX_VALUE);
+}
+<span class="kw">private boolean</span> <span class="fn">validate</span>(<span class="tp">TreeNode</span> node, <span class="kw">long</span> min, <span class="kw">long</span> max) {
+    <span class="kw">if</span> (node == <span class="kw">null</span>) <span class="kw">return true</span>;
+    <span class="kw">if</span> (node.val &lt;= min || node.val &gt;= max) <span class="kw">return false</span>;
+    <span class="kw">return</span> <span class="fn">validate</span>(node.left,  min, node.val)
+        &amp;&amp; <span class="fn">validate</span>(node.right, node.val, max);
+}
+
+<span class="cm">// ── Lowest Common Ancestor (LCA) ─────────────────────────</span>
+<span class="kw">public</span> <span class="tp">TreeNode</span> <span class="fn">lca</span>(<span class="tp">TreeNode</span> root, <span class="tp">TreeNode</span> p, <span class="tp">TreeNode</span> q) {
+    <span class="kw">if</span> (root == <span class="kw">null</span> || root == p || root == q) <span class="kw">return</span> root;
+    <span class="tp">TreeNode</span> left  = <span class="fn">lca</span>(root.left,  p, q);
+    <span class="tp">TreeNode</span> right = <span class="fn">lca</span>(root.right, p, q);
+    <span class="kw">if</span> (left != <span class="kw">null</span> &amp;&amp; right != <span class="kw">null</span>) <span class="kw">return</span> root; <span class="cm">// split here</span>
+    <span class="kw">return</span> left != <span class="kw">null</span> ? left : right;
+}
+
+<span class="cm">// ── Path Sum (root to leaf) ───────────────────────────────</span>
+<span class="kw">public boolean</span> <span class="fn">hasPathSum</span>(<span class="tp">TreeNode</span> root, <span class="kw">int</span> target) {
+    <span class="kw">if</span> (root == <span class="kw">null</span>) <span class="kw">return false</span>;
+    <span class="kw">if</span> (root.left == <span class="kw">null</span> &amp;&amp; root.right == <span class="kw">null</span>)
+        <span class="kw">return</span> root.val == target;
+    <span class="kw">return</span> <span class="fn">hasPathSum</span>(root.left,  target - root.val)
+        || <span class="fn">hasPathSum</span>(root.right, target - root.val);
+}
+
+<span class="cm">// ── Diameter of Binary Tree ───────────────────────────────</span>
+<span class="kw">int</span> diameter = <span class="num">0</span>;
+<span class="kw">public int</span> <span class="fn">diameterOfBinaryTree</span>(<span class="tp">TreeNode</span> root) {
+    <span class="fn">depth</span>(root);
+    <span class="kw">return</span> diameter;
+}
+<span class="kw">private int</span> <span class="fn">depth</span>(<span class="tp">TreeNode</span> node) {
+    <span class="kw">if</span> (node == <span class="kw">null</span>) <span class="kw">return</span> <span class="num">0</span>;
+    <span class="kw">int</span> L = <span class="fn">depth</span>(node.left), R = <span class="fn">depth</span>(node.right);
+    diameter = <span class="tp">Math</span>.max(diameter, L + R);  <span class="cm">// path through this node</span>
+    <span class="kw">return</span> <span class="num">1</span> + <span class="tp">Math</span>.max(L, R);
+}</pre></div>
+      </div>
+
+      <div>
+        <div class="sec-label">// Deep Insights</div>
+        <div class="tips">
+          <div class="tip"><span class="tip-star">★</span><span><strong>In-order traversal of a BST gives sorted output</strong> — this is the most important BST property for interviews.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>The <strong>base case is always null check first</strong>. Every tree recursion starts: <code>if (root == null) return ...</code></span></div>
+          <div class="tip"><span class="tip-star">★</span><span>Validate BST with <strong>bounds passing</strong> (min/max), not just comparing with parent — a node must satisfy all ancestor constraints.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span><code>TreeMap</code> / <code>TreeSet</code> are Red-Black trees in Java — guaranteed O(log n), use when you need sorted order with O(log n) ops.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>Diameter, max path sum, and LCA all follow the same pattern: <strong>compute something for left + right subtrees, combine at root</strong>.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>For iterative in-order: push all left children onto stack, pop one, visit, then pivot to right subtree.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 7. GRAPH                                                    -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="ds-card a-orange" id="graph">
+    <div class="ds-header">
+      <div class="ds-num">7</div>
+      <div class="ds-title-group">
+        <div class="ds-title">Graph</div>
+        <div class="ds-badge">Non-Linear · V+E Structure</div>
+      </div>
+      <div class="ds-tag">BFS · DFS · Dijkstra · Union-Find</div>
+    </div>
+    <div class="ds-body">
+
+      <div class="mental-model">
+        <div class="mental-icon">🗺️</div>
+        <div>
+          <div class="mental-label">Mental Model</div>
+          <div class="mental-text">Think of <strong>cities connected by roads</strong>. BFS finds the shortest route (fewest roads). DFS explores one full path before backtracking. Union-Find groups connected cities. Dijkstra weighs road distances to find the cheapest path.</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="sec-label">// Visual — adjacency list + BFS order</div>
+          <div class="visual-box">
+            <svg viewBox="0 0 360 140" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr-o" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                  <path d="M0,0 L6,3 L0,6 Z" fill="#fb923c"/>
+                </marker>
+              </defs>
+              <g font-family="JetBrains Mono,monospace">
+                <!-- Adj list (left) -->
+                <text x="5" y="14" fill="#94a3b8" font-size="9" font-weight="700">adjacency list</text>
+                <g font-size="10">
+                  <circle cx="18" cy="32" r="10" fill="#fb923c"/>
+                  <text x="18" y="37" fill="#fff" text-anchor="middle" font-weight="700">0</text>
+                  <line x1="28" y1="32" x2="36" y2="32" stroke="#2a3f5f"/>
+                  <rect x="37" y="24" width="100" height="16" rx="2" fill="#0d1117" stroke="#2a3f5f"/>
+                  <text x="45" y="35" fill="#fb923c">[1, 2]</text>
+
+                  <circle cx="18" cy="58" r="10" fill="#60a5fa"/>
+                  <text x="18" y="63" fill="#fff" text-anchor="middle" font-weight="700">1</text>
+                  <line x1="28" y1="58" x2="36" y2="58" stroke="#2a3f5f"/>
+                  <rect x="37" y="50" width="100" height="16" rx="2" fill="#0d1117" stroke="#2a3f5f"/>
+                  <text x="45" y="61" fill="#60a5fa">[0, 3, 4]</text>
+
+                  <circle cx="18" cy="84" r="10" fill="#2dd4bf"/>
+                  <text x="18" y="89" fill="#fff" text-anchor="middle" font-weight="700">2</text>
+                  <line x1="28" y1="84" x2="36" y2="84" stroke="#2a3f5f"/>
+                  <rect x="37" y="76" width="100" height="16" rx="2" fill="#0d1117" stroke="#2a3f5f"/>
+                  <text x="45" y="87" fill="#2dd4bf">[0, 4]</text>
+
+                  <circle cx="18" cy="110" r="10" fill="#a78bfa"/>
+                  <text x="18" y="115" fill="#fff" text-anchor="middle" font-weight="700">3</text>
+                  <line x1="28" y1="110" x2="36" y2="110" stroke="#2a3f5f"/>
+                  <rect x="37" y="102" width="100" height="16" rx="2" fill="#0d1117" stroke="#2a3f5f"/>
+                  <text x="45" y="113" fill="#a78bfa">[1]</text>
+                </g>
+
+                <!-- Graph visual (right) -->
+                <text x="200" y="14" fill="#94a3b8" font-size="9" font-weight="700">graph + BFS order</text>
+                <!-- edges -->
+                <line x1="240" y1="70" x2="215" y2="100" stroke="#2a3f5f" stroke-width="1"/>
+                <line x1="240" y1="70" x2="265" y2="100" stroke="#2a3f5f" stroke-width="1"/>
+                <line x1="215" y1="100" x2="200" y2="130" stroke="#2a3f5f" stroke-width="1"/>
+                <line x1="215" y1="100" x2="230" y2="130" stroke="#2a3f5f" stroke-width="1"/>
+                <line x1="265" y1="100" x2="265" y2="130" stroke="#2a3f5f" stroke-width="1"/>
+                <!-- nodes -->
+                <circle cx="240" cy="60"  r="16" fill="#2d1500" stroke="#fb923c" stroke-width="2"/>
+                <text x="240" y="65"  fill="#fb923c" text-anchor="middle" font-size="12" font-weight="700">0</text>
+                <text x="240" y="44"  fill="#fb923c" text-anchor="middle" font-size="8">BFS:1</text>
+
+                <circle cx="215" cy="100" r="14" fill="#111827" stroke="#60a5fa"/>
+                <text x="215" y="105" fill="#60a5fa" text-anchor="middle" font-size="12">1</text>
+                <text x="215" y="118" fill="#4a5568" text-anchor="middle" font-size="8">BFS:2</text>
+
+                <circle cx="265" cy="100" r="14" fill="#111827" stroke="#2dd4bf"/>
+                <text x="265" y="105" fill="#2dd4bf" text-anchor="middle" font-size="12">2</text>
+                <text x="265" y="118" fill="#4a5568" text-anchor="middle" font-size="8">BFS:3</text>
+
+                <circle cx="200" cy="132" r="12" fill="#111827" stroke="#a78bfa"/>
+                <text x="200" y="137" fill="#a78bfa" text-anchor="middle" font-size="11">3</text>
+
+                <circle cx="230" cy="132" r="12" fill="#111827" stroke="#86efac"/>
+                <text x="230" y="137" fill="#86efac" text-anchor="middle" font-size="11">4</text>
+
+                <circle cx="265" cy="132" r="12" fill="#111827" stroke="#86efac"/>
+                <text x="265" y="137" fill="#86efac" text-anchor="middle" font-size="11">4</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="sec-label">// Complexity</div>
+          <div class="cmp-wrap">
+            <table class="cmp-table">
+              <tr><td>BFS / DFS</td><td class="onlogn">O(V + E)</td></tr>
+              <tr><td>Dijkstra (PriorityQueue)</td><td class="onlogn">O((V+E) log V)</td></tr>
+              <tr><td>Build adjacency list</td><td class="onlogn">O(V + E)</td></tr>
+              <tr><td>Union-Find ops</td><td class="o1">O(α(n)) ≈ O(1)</td></tr>
+              <tr><td>Topological Sort</td><td class="onlogn">O(V + E)</td></tr>
+            </table>
+          </div>
+          <div style="margin-top:14px">
+            <div class="sec-label">// Use Cases</div>
+            <div class="uses">
+              <span class="use-pill">Shortest Path</span>
+              <span class="use-pill">Connected Components</span>
+              <span class="use-pill">Topo Sort</span>
+              <span class="use-pill">Cycle Detection</span>
+              <span class="use-pill">Islands (Grid)</span>
+              <span class="use-pill">Union-Find</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-label">// Key Code Patterns</div>
+        <div class="code-block"><pre><span class="cm">// ── Build adjacency list ─────────────────────────────────</span>
+<span class="tp">List</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Integer</span>&gt;&gt; adj = <span class="kw">new</span> <span class="tp">ArrayList</span>&lt;&gt;();
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt;= n; i++) adj.add(<span class="kw">new</span> <span class="tp">ArrayList</span>&lt;&gt;());
+<span class="kw">for</span> (<span class="kw">int</span>[] e : edges) {
+    adj.get(e[<span class="num">0</span>]).add(e[<span class="num">1</span>]);
+    adj.get(e[<span class="num">1</span>]).add(e[<span class="num">0</span>]); <span class="cm">// omit for directed graph</span>
+}
+
+<span class="cm">// ── BFS — Shortest Path (unweighted) ────────────────────</span>
+<span class="kw">int</span>[] dist = <span class="kw">new</span> <span class="kw">int</span>[n];
+<span class="tp">Arrays</span>.fill(dist, -<span class="num">1</span>);
+<span class="tp">Queue</span>&lt;<span class="tp">Integer</span>&gt; q = <span class="kw">new</span> <span class="tp">ArrayDeque</span>&lt;&gt;();
+dist[src] = <span class="num">0</span>;
+q.offer(src);
+<span class="kw">while</span> (!q.isEmpty()) {
+    <span class="kw">int</span> u = q.poll();
+    <span class="kw">for</span> (<span class="kw">int</span> v : adj.get(u)) {
+        <span class="kw">if</span> (dist[v] == -<span class="num">1</span>) {
+            dist[v] = dist[u] + <span class="num">1</span>;
+            q.offer(v);              <span class="cm">// mark BEFORE offering</span>
+        }
+    }
+}
+
+<span class="cm">// ── Topological Sort — Kahn's BFS algorithm ───────────────</span>
+<span class="kw">int</span>[] indegree = <span class="kw">new</span> <span class="kw">int</span>[n];
+<span class="kw">for</span> (<span class="kw">int</span>[] e : edges) indegree[e[<span class="num">1</span>]]++;
+<span class="tp">Queue</span>&lt;<span class="tp">Integer</span>&gt; topo = <span class="kw">new</span> <span class="tp">ArrayDeque</span>&lt;&gt;();
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; n; i++)
+    <span class="kw">if</span> (indegree[i] == <span class="num">0</span>) topo.offer(i);
+<span class="tp">List</span>&lt;<span class="tp">Integer</span>&gt; order = <span class="kw">new</span> <span class="tp">ArrayList</span>&lt;&gt;();
+<span class="kw">while</span> (!topo.isEmpty()) {
+    <span class="kw">int</span> u = topo.poll();
+    order.add(u);
+    <span class="kw">for</span> (<span class="kw">int</span> v : adj.get(u))
+        <span class="kw">if</span> (--indegree[v] == <span class="num">0</span>) topo.offer(v);
+}
+<span class="kw">boolean</span> hasCycle = order.size() != n; <span class="cm">// cycle if not all visited</span>
+
+<span class="cm">// ── Union-Find (path compression + union by rank) ────────</span>
+<span class="kw">int</span>[] parent = <span class="kw">new</span> <span class="kw">int</span>[n];
+<span class="kw">int</span>[] rank   = <span class="kw">new</span> <span class="kw">int</span>[n];
+<span class="tp">IntStream</span>.range(<span class="num">0</span>, n).forEach(i -&gt; parent[i] = i);
+
+<span class="kw">int</span> <span class="fn">find</span>(<span class="kw">int</span> x) {
+    <span class="kw">return</span> parent[x] == x ? x : (parent[x] = <span class="fn">find</span>(parent[x]));
+}
+<span class="kw">void</span> <span class="fn">union</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    a = <span class="fn">find</span>(a); b = <span class="fn">find</span>(b);
+    <span class="kw">if</span> (a == b) <span class="kw">return</span>;
+    <span class="kw">if</span> (rank[a] &lt; rank[b]) { <span class="kw">int</span> t = a; a = b; b = t; }
+    parent[b] = a;
+    <span class="kw">if</span> (rank[a] == rank[b]) rank[a]++;
+}
+
+<span class="cm">// ── Grid BFS (Number of Islands) ─────────────────────────</span>
+<span class="kw">int</span>[][] dirs = {{<span class="num">0</span>,<span class="num">1</span>}, {<span class="num">0</span>,-<span class="num">1</span>}, {<span class="num">1</span>,<span class="num">0</span>}, {-<span class="num">1</span>,<span class="num">0</span>}};
+<span class="kw">int</span> rows = grid.length, cols = grid[<span class="num">0</span>].length;
+<span class="kw">for</span> (<span class="kw">int</span> r = <span class="num">0</span>; r &lt; rows; r++) {
+    <span class="kw">for</span> (<span class="kw">int</span> c = <span class="num">0</span>; c &lt; cols; c++) {
+        <span class="kw">if</span> (grid[r][c] == <span class="str">'1'</span>) {
+            islands++;
+            <span class="fn">bfsIsland</span>(grid, r, c, rows, cols, dirs);
+        }
+    }
+}</pre></div>
+      </div>
+
+      <div>
+        <div class="sec-label">// Deep Insights</div>
+        <div class="tips">
+          <div class="tip"><span class="tip-star">★</span><span><strong>BFS = shortest path (unweighted)</strong>. DFS = cycle detection, topological sort, connected components.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>Mark visited <strong>before offering to BFS queue</strong>, not after polling — otherwise a node gets enqueued O(E) times.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>Topological sort is only possible on a <strong>DAG</strong> (Directed Acyclic Graph). If Kahn's gives fewer nodes than total, there's a cycle.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>Union-Find with path compression + union by rank achieves near O(1) per operation — the inverse Ackermann function α(n).</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>Grid graphs: use <code>int[][] dirs</code> for clean 4-directional/8-directional movement without ugly if-else chains.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 8. HEAP                                                     -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="ds-card a-pink" id="heap">
+    <div class="ds-header">
+      <div class="ds-num">8</div>
+      <div class="ds-title-group">
+        <div class="ds-title">Heap  /  Priority Queue</div>
+        <div class="ds-badge">Tree-based · Array-backed</div>
+      </div>
+      <div class="ds-tag">O(1) peek · O(log n) insert/delete</div>
+    </div>
+    <div class="ds-body">
+
+      <div class="mental-model">
+        <div class="mental-icon">🏥</div>
+        <div>
+          <div class="mental-label">Mental Model</div>
+          <div class="mental-text">Think of an <strong>emergency room triage</strong>: patients are not served in arrival order but by severity. The most critical patient (min/max element) is always instantly at the front. Internally stored as an array, not a linked tree.</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="sec-label">// Visual — min-heap tree + array repr</div>
+          <div class="visual-box">
+            <svg viewBox="0 0 360 155" xmlns="http://www.w3.org/2000/svg">
+              <g font-family="JetBrains Mono,monospace">
+                <!-- edges -->
+                <line x1="100" y1="30" x2="58"  y2="66" stroke="#2a3f5f" stroke-width="1.2"/>
+                <line x1="100" y1="30" x2="142" y2="66" stroke="#2a3f5f" stroke-width="1.2"/>
+                <line x1="58"  y1="78" x2="28"  y2="112" stroke="#2a3f5f" stroke-width="1.2"/>
+                <line x1="58"  y1="78" x2="78"  y2="112" stroke="#2a3f5f" stroke-width="1.2"/>
+                <line x1="142" y1="78" x2="122" y2="112" stroke="#2a3f5f" stroke-width="1.2"/>
+                <line x1="142" y1="78" x2="162" y2="112" stroke="#2a3f5f" stroke-width="1.2"/>
+                <!-- root 1 (min) -->
+                <circle cx="100" cy="20" r="18" fill="#3b0f2a" stroke="#f472b6" stroke-width="2"/>
+                <text x="100" y="25" fill="#f472b6" text-anchor="middle" font-size="14" font-weight="700">1</text>
+                <text x="100" y="5" fill="#f472b6" text-anchor="middle" font-size="9">MIN</text>
+                <!-- level 1 -->
+                <circle cx="58"  cy="72" r="15" fill="#161f2e" stroke="#f472b6" stroke-opacity="0.5"/>
+                <text x="58"  y="77" fill="#e2e8f0" text-anchor="middle" font-size="13">3</text>
+                <circle cx="142" cy="72" r="15" fill="#161f2e" stroke="#f472b6" stroke-opacity="0.5"/>
+                <text x="142" y="77" fill="#e2e8f0" text-anchor="middle" font-size="13">2</text>
+                <!-- level 2 -->
+                <circle cx="28"  cy="118" r="13" fill="#111827" stroke="#2a3f5f"/>
+                <text x="28"  y="123" fill="#94a3b8" text-anchor="middle" font-size="12">7</text>
+                <circle cx="78"  cy="118" r="13" fill="#111827" stroke="#2a3f5f"/>
+                <text x="78"  y="123" fill="#94a3b8" text-anchor="middle" font-size="12">4</text>
+                <circle cx="122" cy="118" r="13" fill="#111827" stroke="#2a3f5f"/>
+                <text x="122" y="123" fill="#94a3b8" text-anchor="middle" font-size="12">5</text>
+                <circle cx="162" cy="118" r="13" fill="#111827" stroke="#2a3f5f"/>
+                <text x="162" y="123" fill="#94a3b8" text-anchor="middle" font-size="12">6</text>
+
+                <!-- array representation -->
+                <text x="100" y="142" fill="#4a5568" text-anchor="middle" font-size="8">array: parent=i  left=2i+1  right=2i+2</text>
+                <g font-size="10">
+                  <rect x="10"  y="147" width="22" height="16" rx="2" fill="#3b0f2a" stroke="#f472b6"/>
+                  <text x="21"  y="159" fill="#f472b6" text-anchor="middle">1</text>
+                  <rect x="34"  y="147" width="22" height="16" rx="2" fill="#0d1117" stroke="#2a3f5f"/>
+                  <text x="45"  y="159" fill="#e2e8f0" text-anchor="middle">3</text>
+                  <rect x="58"  y="147" width="22" height="16" rx="2" fill="#0d1117" stroke="#2a3f5f"/>
+                  <text x="69"  y="159" fill="#e2e8f0" text-anchor="middle">2</text>
+                  <rect x="82"  y="147" width="22" height="16" rx="2" fill="#0d1117" stroke="#2a3f5f"/>
+                  <text x="93"  y="159" fill="#e2e8f0" text-anchor="middle">7</text>
+                  <rect x="106" y="147" width="22" height="16" rx="2" fill="#0d1117" stroke="#2a3f5f"/>
+                  <text x="117" y="159" fill="#e2e8f0" text-anchor="middle">4</text>
+                  <rect x="130" y="147" width="22" height="16" rx="2" fill="#0d1117" stroke="#2a3f5f"/>
+                  <text x="141" y="159" fill="#e2e8f0" text-anchor="middle">5</text>
+                  <rect x="154" y="147" width="22" height="16" rx="2" fill="#0d1117" stroke="#2a3f5f"/>
+                  <text x="165" y="159" fill="#e2e8f0" text-anchor="middle">6</text>
+                </g>
+
+                <!-- Two-heap trick -->
+                <rect x="195" y="30" width="160" height="110" rx="5" fill="#0d1117" stroke="#2a3f5f"/>
+                <text x="275" y="48" fill="#94a3b8" text-anchor="middle" font-size="9" font-weight="700">TWO-HEAP TRICK</text>
+                <text x="275" y="62" fill="#94a3b8" text-anchor="middle" font-size="8">for running median</text>
+                <rect x="200" y="68" width="70" height="24" rx="3" fill="#0f1e3d" stroke="#60a5fa"/>
+                <text x="235" y="83" fill="#60a5fa" text-anchor="middle" font-size="9" font-weight="700">lo (max-heap)</text>
+                <rect x="278" y="68" width="72" height="24" rx="3" fill="#0d2a1c" stroke="#86efac"/>
+                <text x="314" y="83" fill="#86efac" text-anchor="middle" font-size="9" font-weight="700">hi (min-heap)</text>
+                <text x="275" y="108" fill="#4a5568" text-anchor="middle" font-size="8">lo.size ≥ hi.size</text>
+                <text x="275" y="120" fill="#fbbf24" text-anchor="middle" font-size="8">median=lo.peek()</text>
+                <text x="275" y="132" fill="#4a5568" text-anchor="middle" font-size="8">or avg(lo,hi).peek()</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="sec-label">// Complexity</div>
+          <div class="cmp-wrap">
+            <table class="cmp-table">
+              <tr><td>offer (insert)</td><td class="ologn">O(log n)</td></tr>
+              <tr><td>poll (extract min/max)</td><td class="ologn">O(log n)</td></tr>
+              <tr><td>peek (min/max)</td><td class="o1">O(1)</td></tr>
+              <tr><td>Build heap from array</td><td class="on">O(n)</td></tr>
+              <tr><td>Search</td><td class="on">O(n)</td></tr>
+            </table>
+          </div>
+          <div style="margin-top:14px">
+            <div class="sec-label">// Use Cases</div>
+            <div class="uses">
+              <span class="use-pill">Top-K Elements</span>
+              <span class="use-pill">Median Stream</span>
+              <span class="use-pill">Dijkstra</span>
+              <span class="use-pill">Task Scheduling</span>
+              <span class="use-pill">Merge K Lists</span>
+              <span class="use-pill">Kth Largest</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-label">// Key Code Patterns</div>
+        <div class="code-block"><pre><span class="cm">// Min-heap (default in Java)</span>
+<span class="tp">PriorityQueue</span>&lt;<span class="tp">Integer</span>&gt; minH = <span class="kw">new</span> <span class="tp">PriorityQueue</span>&lt;&gt;();
+
+<span class="cm">// Max-heap</span>
+<span class="tp">PriorityQueue</span>&lt;<span class="tp">Integer</span>&gt; maxH = <span class="kw">new</span> <span class="tp">PriorityQueue</span>&lt;&gt;(<span class="tp">Comparator</span>.reverseOrder());
+
+<span class="cm">// ── Top K Largest Numbers — O(n log k) ───────────────────</span>
+<span class="tp">PriorityQueue</span>&lt;<span class="tp">Integer</span>&gt; pq = <span class="kw">new</span> <span class="tp">PriorityQueue</span>&lt;&gt;(); <span class="cm">// min-heap, size≤k</span>
+<span class="kw">for</span> (<span class="kw">int</span> num : nums) {
+    pq.offer(num);
+    <span class="kw">if</span> (pq.size() &gt; k) pq.poll();  <span class="cm">// evict smallest</span>
+}
+<span class="cm">// pq.peek() = kth largest;  pq contains k largest</span>
+
+<span class="cm">// ── Median from Data Stream (two-heap trick) ──────────────</span>
+<span class="tp">PriorityQueue</span>&lt;<span class="tp">Integer</span>&gt; lo = <span class="kw">new</span> <span class="tp">PriorityQueue</span>&lt;&gt;(<span class="tp">Comparator</span>.reverseOrder()); <span class="cm">// max-heap</span>
+<span class="tp">PriorityQueue</span>&lt;<span class="tp">Integer</span>&gt; hi = <span class="kw">new</span> <span class="tp">PriorityQueue</span>&lt;&gt;();                            <span class="cm">// min-heap</span>
+
+<span class="kw">public void</span> <span class="fn">addNum</span>(<span class="kw">int</span> num) {
+    lo.offer(num);
+    hi.offer(lo.poll());           <span class="cm">// balance: ensure lo.max ≤ hi.min</span>
+    <span class="kw">if</span> (lo.size() &lt; hi.size())
+        lo.offer(hi.poll());       <span class="cm">// lo always has ≥ elements</span>
+}
+<span class="kw">public double</span> <span class="fn">findMedian</span>() {
+    <span class="kw">return</span> lo.size() &gt; hi.size()
+        ? lo.peek()
+        : (lo.peek() + hi.peek()) / <span class="num">2.0</span>;
+}
+
+<span class="cm">// ── Dijkstra's Shortest Path ──────────────────────────────</span>
+<span class="kw">int</span>[] dist = <span class="kw">new</span> <span class="kw">int</span>[n];
+<span class="tp">Arrays</span>.fill(dist, <span class="tp">Integer</span>.MAX_VALUE);
+dist[src] = <span class="num">0</span>;
+<span class="tp">PriorityQueue</span>&lt;<span class="kw">int</span>[]&gt; pq2 = <span class="kw">new</span> <span class="tp">PriorityQueue</span>&lt;&gt;((a, b) -&gt; a[<span class="num">0</span>] - b[<span class="num">0</span>]);
+pq2.offer(<span class="kw">new</span> <span class="kw">int</span>[]{<span class="num">0</span>, src});  <span class="cm">// {distance, node}</span>
+<span class="kw">while</span> (!pq2.isEmpty()) {
+    <span class="kw">int</span>[] curr = pq2.poll();
+    <span class="kw">int</span> d = curr[<span class="num">0</span>], u = curr[<span class="num">1</span>];
+    <span class="kw">if</span> (d &gt; dist[u]) <span class="kw">continue</span>;    <span class="cm">// stale entry</span>
+    <span class="kw">for</span> (<span class="kw">int</span>[] e : adj.get(u)) {   <span class="cm">// e = {neighbor, weight}</span>
+        <span class="kw">if</span> (dist[u] + e[<span class="num">1</span>] &lt; dist[e[<span class="num">0</span>]]) {
+            dist[e[<span class="num">0</span>]] = dist[u] + e[<span class="num">1</span>];
+            pq2.offer(<span class="kw">new</span> <span class="kw">int</span>[]{dist[e[<span class="num">0</span>]], e[<span class="num">0</span>]});
+        }
+    }
+}
+
+<span class="cm">// ── Custom Comparator — sort by second element ────────────</span>
+<span class="tp">PriorityQueue</span>&lt;<span class="kw">int</span>[]&gt; custom = <span class="kw">new</span> <span class="tp">PriorityQueue</span>&lt;&gt;((a, b) -&gt; a[<span class="num">1</span>] - b[<span class="num">1</span>]);</pre></div>
+      </div>
+
+      <div>
+        <div class="sec-label">// Deep Insights</div>
+        <div class="tips">
+          <div class="tip"><span class="tip-star">★</span><span>Java's PriorityQueue is a <strong>min-heap</strong>. For max-heap: negate values (<code>pq.offer(-val)</code>) or use <code>Comparator.reverseOrder()</code>.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>Two-heap trick: O(log n) insert + O(1) median. <code>lo</code> = max-heap of lower half, <code>hi</code> = min-heap of upper half.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>Dijkstra re-offers updated distances — use <code>if (d > dist[u]) continue</code> to skip stale entries instead of decreaseKey.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span><strong>Never iterate PriorityQueue</strong> expecting sorted order — it's a heap, not a sorted list. Use <code>poll()</code> repeatedly.</span></div>
+          <div class="tip"><span class="tip-star">★</span><span>Build heap from array with <code>new PriorityQueue&lt;&gt;(Arrays.asList(arr))</code> — runs in O(n), faster than n×O(log n) inserts.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Java Data Structures Complete Cheat-Sheet &nbsp;·&nbsp; 8 structures &nbsp;·&nbsp; Arrays · HashMaps · Stacks · Queues · LinkedLists · Trees · Graphs · Heaps
+  </div>
+
+</div>
+
+<script>
+  // Active nav tab on scroll
+  const sections = document.querySelectorAll('.ds-card');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        tabs.forEach(t => t.classList.remove('active'));
+        const active = document.querySelector(`.nav-tab[href="#${e.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
